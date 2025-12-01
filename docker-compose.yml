@@ -1,0 +1,116 @@
+version: '3.8'
+
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: digital-bank-mssql
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${DB_PASSWORD:-YourStrong@Passw0rd}
+      - MSSQL_PID=Developer
+    ports:
+      - "${DB_PORT:-1433}:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - bank-network
+
+  auth-service:
+    build:
+      context: ./backend/auth-service
+      dockerfile: Dockerfile
+    container_name: auth-service
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_HOST=mssql
+      - DB_PORT=1433
+      - DB_NAME=${DB_NAME:-digital_bank}
+      - DB_USER=${DB_USER:-sa}
+      - DB_PASSWORD=${DB_PASSWORD:-YourStrong@Passw0rd}
+      - JWT_SECRET=${JWT_SECRET:-your-256-bit-secret-key-here-make-it-long-enough}
+      - JWT_ISSUER=${JWT_ISSUER:-digital-bank}
+      - JWT_EXP_MINUTES=${JWT_EXP_MINUTES:-60}
+    ports:
+      - "8081:8081"
+    depends_on:
+      mssql:
+        condition: service_healthy
+    networks:
+      - bank-network
+    profiles:
+      - full
+
+  account-service:
+    build:
+      context: ./backend/account-service
+      dockerfile: Dockerfile
+    container_name: account-service
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_HOST=mssql
+      - DB_PORT=1433
+      - DB_NAME=${DB_NAME:-digital_bank}
+      - DB_USER=${DB_USER:-sa}
+      - DB_PASSWORD=${DB_PASSWORD:-YourStrong@Passw0rd}
+      - JWT_SECRET=${JWT_SECRET:-your-256-bit-secret-key-here-make-it-long-enough}
+    ports:
+      - "8082:8082"
+    depends_on:
+      mssql:
+        condition: service_healthy
+    networks:
+      - bank-network
+    profiles:
+      - full
+
+  transaction-service:
+    build:
+      context: ./backend/transaction-service
+      dockerfile: Dockerfile
+    container_name: transaction-service
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_HOST=mssql
+      - DB_PORT=1433
+      - DB_NAME=${DB_NAME:-digital_bank}
+      - DB_USER=${DB_USER:-sa}
+      - DB_PASSWORD=${DB_PASSWORD:-YourStrong@Passw0rd}
+      - JWT_SECRET=${JWT_SECRET:-your-256-bit-secret-key-here-make-it-long-enough}
+    ports:
+      - "8083:8083"
+    depends_on:
+      mssql:
+        condition: service_healthy
+    networks:
+      - bank-network
+    profiles:
+      - full
+
+  frontend:
+    build:
+      context: ./frontend/web
+      dockerfile: Dockerfile
+    container_name: bank-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - auth-service
+      - account-service
+      - transaction-service
+    networks:
+      - bank-network
+    profiles:
+      - full
+
+volumes:
+  mssql_data:
+
+networks:
+  bank-network:
+    driver: bridge
