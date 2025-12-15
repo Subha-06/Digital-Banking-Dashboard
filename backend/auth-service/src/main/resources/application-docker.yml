@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: jdbc:sqlserver://${DB_HOST}:${DB_PORT};databaseName=${DB_NAME};encrypt=true;trustServerCertificate=true
+
+logging:
+  level:
+    com.digitalbank: INFO
