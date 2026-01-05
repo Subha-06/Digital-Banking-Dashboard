@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-body text-gray-100 antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-bank-accent text-bank-dark font-semibold py-3 px-6 rounded-lg 
+           hover:bg-amber-400 transition-all duration-200 
+           focus:outline-none focus:ring-2 focus:ring-bank-accent focus:ring-offset-2 focus:ring-offset-bank-dark;
+  }
+  
+  .btn-secondary {
+    @apply bg-transparent border-2 border-bank-accent text-bank-accent font-semibold py-3 px-6 rounded-lg
+           hover:bg-bank-accent hover:text-bank-dark transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-bank-accent focus:ring-offset-2 focus:ring-offset-bank-dark;
+  }
+  
+  .input-field {
+    @apply w-full bg-bank-dark/50 border border-gray-600 rounded-lg px-4 py-3 text-gray-100
+           placeholder-gray-500 focus:outline-none focus:border-bank-accent focus:ring-1 focus:ring-bank-accent
+           transition-all duration-200;
+  }
+  
+  .card {
+    @apply bg-gradient-to-br from-bank-primary/80 to-bank-dark/90 backdrop-blur-sm 
+           rounded-2xl border border-gray-700/50 shadow-xl;
+  }
+  
+  .card-hover {
+    @apply card hover:border-bank-accent/50 hover:shadow-2xl hover:shadow-bank-accent/10 
+           transition-all duration-300 cursor-pointer;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-bank-accent to-amber-300;
+  }
+  
+  .glass {
+    @apply bg-white/5 backdrop-blur-md border border-white/10;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-bank-dark;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-bank-primary rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-bank-accent;
+}
